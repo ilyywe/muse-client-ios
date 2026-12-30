@@ -1,9 +1,9 @@
-"""Generate a 1024x1024 AppIcon: deep-teal gradient with a clean white M mark."""
+"""Generate a 1024x1024 AppIcon: warm black-orange gradient with a clean white M mark."""
 import os, struct, zlib, math
 W = H = 1024
 def lerp(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
-top = (10, 26, 34); bottom = (6, 60, 52); accent = (45, 212, 191)
+top = (250, 245, 238); bottom = (252, 226, 205); accent = (250, 128, 61)
 segs = [((0.28,0.72),(0.28,0.30)),((0.28,0.30),(0.50,0.58)),((0.50,0.58),(0.72,0.30)),((0.72,0.30),(0.72,0.72))]
 def dist_seg(px, py, a, b):
     ax, ay = a; bx, by = b; dx, dy = bx-ax, by-ay
@@ -21,7 +21,7 @@ for y in range(H):
         d = min(dist_seg(px, py, a, bb) for a, bb in segs); half = 0.038
         if d < half:
             a = 1.0 if d < half-0.004 else max(0.0, (half-d)/0.004)
-            r = int(r + (245-r)*a); g = int(g + (250-g)*a); b = int(b + (250-b)*a)
+            r = int(r + (240-r)*a); g = int(g + (110-g)*a); b = int(b + (40-b)*a)
         row += bytes((r, g, b))
     rows.append(b"\x00" + bytes(row))
 raw = b"".join(rows)

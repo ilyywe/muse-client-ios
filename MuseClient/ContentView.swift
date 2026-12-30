@@ -8,46 +8,67 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.05, green: 0.05, blue: 0.07).ignoresSafeArea()
+            Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea()
             VStack(spacing: 0) {
-                WebView(model: model)
-                HStack(spacing: 0) {
-                    toolbarButton("chevron.left", enabled: model.canGoBackState) { model.goBack() }
-                    toolbarButton("chevron.right", enabled: model.canGoForwardState) { model.goForward() }
-                    toolbarButton("house") { model.loadHome() }
-                        .onLongPressGesture { model.toggleDesktopMode() }
-                    toolbarButton("arrow.clockwise") { model.reload() }
-                        .onLongPressGesture { model.clearCacheAndReload() }
-                    toolbarButton("square.and.arrow.up") { model.share() }
+                HStack(spacing: 10) {
+                    Text("M")
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .frame(width: 34, height: 34)
+                        .background(
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(LinearGradient(colors: [Color(red: 0.98, green: 0.45, blue: 0.20),
+                                                              Color(red: 0.55, green: 0.16, blue: 0.08)],
+                                                     startPoint: .topLeading, endPoint: .bottomTrailing)))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Muse")
+                            .font(.system(size: 17, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
+                        Text(model.isLoading ? "连接中…" : "已连接")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.45))
+                    }
+                    Spacer()
+                    Button { model.reload() } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Color(red: 0.98, green: 0.50, blue: 0.24))
+                            .frame(width: 36, height: 36)
+                            .background(Circle().fill(Color(red: 0.98, green: 0.50, blue: 0.24).opacity(0.12)))
+                    }
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
                 .background(.ultraThinMaterial)
+                WebView(model: model)
             }
             if scenePhase != .active {
                 VStack(spacing: 16) {
                     Text("M")
                         .font(.system(size: 84, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color(red: 0.98, green: 0.50, blue: 0.24))
                     Text("Muse")
                         .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.55))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(red: 0.04, green: 0.10, blue: 0.12).ignoresSafeArea())
+                .background(Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea())
                 .zIndex(3)
+            }
+            if model.showNativeLogin {
+                NativeLoginView(model: model).zIndex(4)
             }
             if showSplash {
                 VStack(spacing: 16) {
                     Text("M")
                         .font(.system(size: 84, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color(red: 0.98, green: 0.50, blue: 0.24))
                     Text("Muse")
                         .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.55))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(red: 0.04, green: 0.10, blue: 0.12).ignoresSafeArea())
+                .background(Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea())
                 .transition(.opacity)
                 .zIndex(2)
             }
@@ -66,10 +87,10 @@ struct ContentView: View {
                         .foregroundStyle(.teal)
                     Text("加载失败")
                         .font(.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
                     Text(error)
                         .font(.footnote)
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.6))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
                     Button("重新加载") { model.reload() }
@@ -77,7 +98,7 @@ struct ContentView: View {
                         .tint(.teal)
                 }
                 .padding(24)
-                .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .padding(.horizontal, 28)
             }
         }
@@ -105,6 +126,11 @@ final class WebViewModel: NSObject, ObservableObject {
     @Published var loadError: String?
     @Published var canGoBackState = false
     @Published var canGoForwardState = false
+    @Published var loggingIn = false
+    @Published var loginHint: String?
+    @Published var showNativeLogin = !UserDefaults.standard.bool(forKey: "hasLoggedIn")
+    var pendingEmail: String?
+    var pendingPassword: String?
 
     let webView: WKWebView
 
@@ -114,7 +140,7 @@ final class WebViewModel: NSObject, ObservableObject {
         let polish = WKUserScript(
             source: """
             var s=document.createElement('style');
-            s.textContent='*{-webkit-tap-highlight-color:transparent}html{background:#0d1a1f}';
+            s.textContent='*{-webkit-tap-highlight-color:transparent}html{background:#faf5ee}::-webkit-scrollbar{display:none}';
             document.documentElement.appendChild(s);
             var m=document.querySelector('meta[name=viewport]');
             if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}
@@ -131,8 +157,10 @@ final class WebViewModel: NSObject, ObservableObject {
         webView.allowsBackForwardNavigationGestures = true
         webView.allowsLinkPreview = false
         webView.scrollView.keyboardDismissMode = .interactive
+        webView.scrollView.showsVerticalScrollIndicator = false
+        webView.scrollView.showsHorizontalScrollIndicator = false
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.07, alpha: 1)
+        webView.backgroundColor = UIColor(red: 0.98, green: 0.96, blue: 0.93, alpha: 1)
         webView.scrollView.backgroundColor = webView.backgroundColor
         webView.scrollView.contentInsetAdjustmentBehavior = .automatic
         webView.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Mobile/15E148 Safari/604.1"
@@ -178,6 +206,15 @@ extension WebViewModel: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         isLoading = false
         webView.scrollView.refreshControl?.endRefreshing()
+        tryFillLogin()
+        if let url = webView.url, url.host?.contains("muse.ai") == true,
+           !url.absoluteString.contains("login") && !url.absoluteString.contains("auth") {
+            if pendingEmail != nil {
+                UserDefaults.standard.set(true, forKey: "hasLoggedIn")
+                pendingEmail = nil; pendingPassword = nil
+                loggingIn = false; showNativeLogin = false
+            }
+        }
         canGoBackState = webView.canGoBack
         canGoForwardState = webView.canGoForward
         if let url = webView.url, url.host?.contains("muse.ai") == true {
@@ -306,7 +343,7 @@ extension ContentView {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(enabled ? Color.teal : Color.white.opacity(0.25))
+                .foregroundStyle(enabled ? Color(red: 0.98, green: 0.50, blue: 0.24) : Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.25))
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .contentShape(Rectangle())
         }
@@ -346,5 +383,125 @@ extension WebViewModel {
         webView.customUserAgent = (webView.customUserAgent == desktop) ? mobile : desktop
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         webView.reload()
+    }
+}
+
+struct NativeLoginView: View {
+    @ObservedObject var model: WebViewModel
+    @State private var email = ""
+    @State private var password = ""
+    @FocusState private var focused: Int?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer()
+            Text("M")
+                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 84, height: 84)
+                .background(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(LinearGradient(colors: [Color(red: 0.98, green: 0.45, blue: 0.20),
+                                                      Color(red: 0.55, green: 0.16, blue: 0.08)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing)))
+            Text("Muse")
+                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
+                .padding(.top, 18)
+            Text("登录你的账号继续")
+                .font(.system(size: 14))
+                .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.5))
+                .padding(.top, 6)
+            VStack(spacing: 12) {
+                TextField("邮箱", text: $email)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .focused($focused, equals: 0)
+                    .submitLabel(.next)
+                    .onSubmit { focused = 1 }
+                    .padding(.horizontal, 16)
+                    .frame(height: 52)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white))
+                    .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
+                SecureField("密码", text: $password)
+                    .focused($focused, equals: 1)
+                    .submitLabel(.go)
+                    .onSubmit { login() }
+                    .padding(.horizontal, 16)
+                    .frame(height: 52)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white))
+                    .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
+                Button(action: login) {
+                    Text(model.loggingIn ? "登录中…" : "登录")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(email.isEmpty || password.isEmpty ? Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.15) : Color(red: 0.98, green: 0.50, blue: 0.24)))
+                }
+                .disabled(email.isEmpty || password.isEmpty || model.loggingIn)
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 34)
+            if let hint = model.loginHint {
+                Text(hint)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.orange)
+                    .padding(.top, 14)
+                    .padding(.horizontal, 28)
+                    .multilineTextAlignment(.center)
+            }
+            Spacer()
+            Text("账号密码只在本机用于登录 muse.ai，不上传、不保存")
+                .font(.system(size: 11))
+                .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.35))
+                .padding(.bottom, 18)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea())
+    }
+
+    func login() {
+        focused = nil
+        model.nativeLogin(email: email, password: password)
+    }
+}
+
+extension WebViewModel {
+    func nativeLogin(email: String, password: String) {
+        loggingIn = true
+        loginHint = nil
+        pendingEmail = email
+        pendingPassword = password
+        webView.load(URLRequest(url: URL(string: "https://muse.ai")!))
+    }
+
+    func tryFillLogin() {
+        guard let email = pendingEmail, let password = pendingPassword else { return }
+        let e = email.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        let p = password.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        let js = """
+        (function(){
+          function setVal(el,v){var s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;s.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+          var em=document.querySelector('input[type=email],input[name*=email i],input[autocomplete=username]');
+          var pw=document.querySelector('input[type=password]');
+          if(em&&pw){setVal(em,'\(e)');setVal(pw,'\(p)');
+            var btn=document.querySelector('button[type=submit]')||Array.from(document.querySelectorAll('button')).find(b=>/log in|sign in|登录|继续|continue/i.test(b.textContent));
+            if(btn){setTimeout(function(){btn.click();},400);return 'submitted';}
+            return 'filled';}
+          return 'noform';
+        })()
+        """
+        webView.evaluateJavaScript(js) { [weak self] result, _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if (result as? String) == "noform" {
+                    self.loginHint = "没找到登录表单，可能需要先在网页里点登录"
+                    self.loggingIn = false
+                }
+            }
+        }
     }
 }
