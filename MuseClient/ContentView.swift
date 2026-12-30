@@ -434,6 +434,7 @@ struct NativeLoginView: View {
     }
 
     func login() {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         focused = nil
         model.nativeLogin(email: email, password: password)
     }
