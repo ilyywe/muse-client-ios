@@ -9,8 +9,19 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             Color(red: 0.05, green: 0.05, blue: 0.07).ignoresSafeArea()
-            WebView(model: model)
-                .ignoresSafeArea(edges: .bottom)
+            VStack(spacing: 0) {
+                WebView(model: model)
+                HStack(spacing: 0) {
+                    toolbarButton("chevron.left", enabled: model.canGoBackState) { model.goBack() }
+                    toolbarButton("chevron.right", enabled: model.canGoForwardState) { model.goForward() }
+                    toolbarButton("house") { model.loadHome() }
+                    toolbarButton("arrow.clockwise") { model.reload() }
+                    toolbarButton("square.and.arrow.up") { model.share() }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.ultraThinMaterial)
+            }
             if scenePhase != .active {
                 VStack(spacing: 16) {
                     Text("M")
@@ -90,6 +101,8 @@ final class WebViewModel: NSObject, ObservableObject {
     @Published var progress: Double = 0
     @Published var isLoading: Bool = true
     @Published var loadError: String?
+    @Published var canGoBackState = false
+    @Published var canGoForwardState = false
 
     let webView: WKWebView
 
@@ -160,6 +173,8 @@ extension WebViewModel: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         isLoading = false
         webView.scrollView.refreshControl?.endRefreshing()
+        canGoBackState = webView.canGoBack
+        canGoForwardState = webView.canGoForward
         if let url = webView.url, url.host?.contains("muse.ai") == true {
             UserDefaults.standard.set(url.absoluteString, forKey: "lastURL")
         }
@@ -278,5 +293,33 @@ extension WebViewModel: WKDownloadDelegate {
 
     func downloadDidFinish(_ download: WKDownload) {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+}
+
+extension ContentView {
+    func toolbarButton(_ icon: String, enabled: Bool = true, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(enabled ? Color.teal : Color.white.opacity(0.25))
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .contentShape(Rectangle())
+        }
+        .disabled(!enabled)
+    }
+}
+
+extension WebViewModel {
+    var canGoBack: Bool { webView.canGoBack }
+    var canGoForward: Bool { webView.canGoForward }
+    func goBack() { webView.goBack() }
+    func goForward() { webView.goForward() }
+    func share() {
+        guard let url = webView.url else { return }
+        let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        var top = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController
+        while let presented = top?.presentedViewController { top = presented }
+        top?.present(vc, animated: true)
     }
 }
