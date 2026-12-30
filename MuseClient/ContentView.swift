@@ -10,7 +10,7 @@ struct ContentView: View {
         ZStack {
             Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea()
             VStack(spacing: 0) {
-                WebView(model: model).ignoresSafeArea()
+                WebView(model: model).ignoresSafeArea().allowsHitTesting(!model.showNativeLogin)
             }
             if scenePhase != .active {
                 VStack(spacing: 16) {
@@ -41,14 +41,6 @@ struct ContentView: View {
                 .background(Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea())
                 .transition(.opacity)
                 .zIndex(2)
-            }
-            if model.isLoading && model.progress < 0.9 {
-                VStack {
-                    ProgressView(value: model.progress)
-                        .progressViewStyle(.linear)
-                        .tint(.teal)
-                    Spacer()
-                }
             }
             if let error = model.loadError {
                 VStack(spacing: 14) {
@@ -360,7 +352,6 @@ struct NativeLoginView: View {
     @ObservedObject var model: WebViewModel
     @State private var email = ""
     @State private var password = ""
-    @FocusState private var focused: Int?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -387,7 +378,6 @@ struct NativeLoginView: View {
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .focused($focused, equals: 0)
                     .submitLabel(.go)
                     .onSubmit { login() }
                     .padding(.horizontal, 16)
@@ -427,7 +417,6 @@ struct NativeLoginView: View {
 
     func login() {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        focused = nil
         model.nativeLogin(email: email, password: password)
     }
 }
