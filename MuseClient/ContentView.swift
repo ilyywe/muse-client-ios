@@ -116,7 +116,7 @@ final class WebViewModel: NSObject, ObservableObject {
             if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}
             m.content='width=device-width, initial-scale=1, viewport-fit=cover';
             """,
-            injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            injectionTime: .atDocumentEnd, forMainFrameOnly: true)
         config.userContentController.addUserScript(polish)
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
