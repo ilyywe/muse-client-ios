@@ -383,19 +383,11 @@ struct NativeLoginView: View {
                 .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.5))
                 .padding(.top, 6)
             VStack(spacing: 12) {
-                TextField("邮箱", text: $email)
+                TextField("手机号或邮箱", text: $email)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .focused($focused, equals: 0)
-                    .submitLabel(.next)
-                    .onSubmit { focused = 1 }
-                    .padding(.horizontal, 16)
-                    .frame(height: 52)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white))
-                    .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
-                SecureField("密码", text: $password)
-                    .focused($focused, equals: 1)
                     .submitLabel(.go)
                     .onSubmit { login() }
                     .padding(.horizontal, 16)
@@ -403,15 +395,15 @@ struct NativeLoginView: View {
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white))
                     .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
                 Button(action: login) {
-                    Text(model.loggingIn ? "登录中…" : "登录")
+                    Text(model.loggingIn ? "发送中…" : "获取验证码")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
                         .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(email.isEmpty || password.isEmpty ? Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.15) : Color(red: 0.98, green: 0.50, blue: 0.24)))
+                            .fill(email.isEmpty ? Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.15) : Color(red: 0.98, green: 0.50, blue: 0.24)))
                 }
-                .disabled(email.isEmpty || password.isEmpty || model.loggingIn)
+                .disabled(email.isEmpty || model.loggingIn)
             }
             .padding(.horizontal, 28)
             .padding(.top, 34)
