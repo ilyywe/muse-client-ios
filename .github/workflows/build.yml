@@ -1,4 +1,7 @@
 name: Build MuseClient tipa
+concurrency:
+  group: build
+  cancel-in-progress: true
 
 on:
   push:
