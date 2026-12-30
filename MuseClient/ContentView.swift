@@ -454,20 +454,26 @@ extension WebViewModel {
         let p = password.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
         let js = """
         (function(){
+          var m=document.querySelector('meta[name=viewport]');
+          if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}
+          m.content='width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
           function setVal(el,v){var s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;s.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
-          var em=document.querySelector('input[type=email],input[name*=email i],input[autocomplete=username]');
+          var em=document.querySelector('input[type=email],input[type=tel],input[name*=email i],input[autocomplete=username],input:not([type=password]):not([type=hidden])');
           var pw=document.querySelector('input[type=password]');
-          if(em&&pw){setVal(em,'\(e)');setVal(pw,'\(p)');
-            var btn=document.querySelector('button[type=submit]')||Array.from(document.querySelectorAll('button')).find(b=>/log in|sign in|登录|继续|continue/i.test(b.textContent));
-            if(btn){setTimeout(function(){btn.click();},400);return 'submitted';}
-            return 'filled';}
-          return 'noform';
+          if(em){setVal(em,'\(e)');}
+          if(pw){setVal(pw,'\(p)');}
+          var btn=document.querySelector('button[type=submit]')||Array.from(document.querySelectorAll('button')).find(b=>/继续|continue|log in|sign in|登录/i.test(b.textContent));
+          if(em&&btn){setTimeout(function(){btn.click();},500);return 'submitted';}
+          return em?'filled':'noform';
         })()
         """
         webView.evaluateJavaScript(js) { [weak self] result, _ in
             DispatchQueue.main.async {
                 guard let self else { return }
-                if (result as? String) == "noform" {
+                if (result as? String) == "submitted" {
+                    self.showNativeLogin = false
+                    self.loggingIn = false
+                } else if (result as? String) == "noform" {
                     self.loginHint = "没找到登录表单，可能需要先在网页里点登录"
                     self.loggingIn = false
                 }
