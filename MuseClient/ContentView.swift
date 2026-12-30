@@ -29,13 +29,6 @@ struct ContentView: View {
                             .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.45))
                     }
                     Spacer()
-                    Button { model.reload() } label: {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.98, green: 0.50, blue: 0.24))
-                            .frame(width: 36, height: 36)
-                            .background(Circle().fill(Color(red: 0.98, green: 0.50, blue: 0.24).opacity(0.12)))
-                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
