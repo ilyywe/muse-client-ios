@@ -10,7 +10,7 @@ struct ContentView: View {
         ZStack {
             Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea()
             VStack(spacing: 0) {
-                WebView(model: model)
+                WebView(model: model).ignoresSafeArea()
             }
             if scenePhase != .active {
                 VStack(spacing: 16) {
