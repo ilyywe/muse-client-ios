@@ -41,6 +41,13 @@ jobs:
         run: |
           APP=$(find build -name "MuseClient.app" -type d | head -1)
           echo "APP=$APP"
+          cp MuseClient/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png "$APP/AppIcon1024.png"
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleIcons" "$APP/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons dict" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon dict" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string AppIcon1024" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName string AppIcon1024" "$APP/Info.plist"
           ldid -S"$(pwd)/entitlements.plist" "$APP/MuseClient"
           mkdir -p Payload
           cp -R "$APP" Payload/
