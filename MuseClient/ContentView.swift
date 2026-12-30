@@ -15,6 +15,7 @@ struct ContentView: View {
                     toolbarButton("chevron.left", enabled: model.canGoBackState) { model.goBack() }
                     toolbarButton("chevron.right", enabled: model.canGoForwardState) { model.goForward() }
                     toolbarButton("house") { model.loadHome() }
+                        .onLongPressGesture { model.toggleDesktopMode() }
                     toolbarButton("arrow.clockwise") { model.reload() }
                         .onLongPressGesture { model.clearCacheAndReload() }
                     toolbarButton("square.and.arrow.up") { model.share() }
@@ -332,5 +333,15 @@ extension WebViewModel {
                                                 modifiedSince: Date(timeIntervalSince1970: 0)) {
             DispatchQueue.main.async { self.loadHome() }
         }
+    }
+}
+
+extension WebViewModel {
+    func toggleDesktopMode() {
+        let desktop = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Safari/605.1.15"
+        let mobile = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Mobile/15E148 Safari/604.1"
+        webView.customUserAgent = (webView.customUserAgent == desktop) ? mobile : desktop
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        webView.reload()
     }
 }
