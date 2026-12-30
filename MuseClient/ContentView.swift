@@ -116,6 +116,9 @@ final class WebViewModel: NSObject, ObservableObject {
             var s=document.createElement('style');
             s.textContent='*{-webkit-tap-highlight-color:transparent}html{background:#0d1a1f}';
             document.documentElement.appendChild(s);
+            var m=document.querySelector('meta[name=viewport]');
+            if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}
+            m.content='width=device-width, initial-scale=1, viewport-fit=cover';
             """,
             injectionTime: .atDocumentStart, forMainFrameOnly: true)
         config.userContentController.addUserScript(polish)
@@ -131,7 +134,7 @@ final class WebViewModel: NSObject, ObservableObject {
         webView.isOpaque = false
         webView.backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.07, alpha: 1)
         webView.scrollView.backgroundColor = webView.backgroundColor
-        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.contentInsetAdjustmentBehavior = .automatic
         webView.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Mobile/15E148 Safari/604.1"
         webView.addObserver(self, forKeyPath: #keyPath(WKWebView.estimatedProgress), options: .new, context: nil)
         let refresh = UIRefreshControl()
