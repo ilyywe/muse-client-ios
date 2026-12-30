@@ -28,6 +28,10 @@ targets:
         NSMicrophoneUsageDescription: 语音输入时使用麦克风
         NSCameraUsageDescription: 拍照发送时使用相机
         NSPhotoLibraryUsageDescription: 选择照片发送时访问相册
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: home
+            UIApplicationShortcutItemTitle: 打开 Muse
+            UIApplicationShortcutItemIconType: UIApplicationShortcutIconTypeHome
         CFBundleIcons:
           CFBundlePrimaryIcon:
             CFBundleIconFiles:
