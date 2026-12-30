@@ -4,33 +4,13 @@ import WebKit
 struct ContentView: View {
     @StateObject private var model = WebViewModel()
     @State private var showSplash = true
-    @State private var showWeb = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
             Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea()
-            if showWeb || model.showNativeLogin {
-                VStack(spacing: 0) {
-                    if showWeb && !model.showNativeLogin {
-                        HStack {
-                            Button("返回原生") { showWeb = false }
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(Color(red: 0.98, green: 0.50, blue: 0.24))
-                                .frame(minHeight: 44)
-                            Spacer()
-                        }
-                        .padding(.horizontal, 16)
-                    }
-                    WebView(model: model).ignoresSafeArea()
-                }
-            } else {
-                NativeChatView(
-                    onNeedLogin: {
-                        UserDefaults.standard.set(false, forKey: "hasLoggedIn")
-                        model.showNativeLogin = true
-                    },
-                    onShowWeb: { showWeb = true })
+            VStack(spacing: 0) {
+                WebView(model: model).ignoresSafeArea()
             }
             if scenePhase != .active {
                 VStack(spacing: 16) {
