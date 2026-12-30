@@ -179,7 +179,7 @@ extension WebViewModel: WKNavigationDelegate, WKUIDelegate {
         tryFillLogin()
         if let url = webView.url, url.host?.contains("muse.ai") == true,
            !url.absoluteString.contains("login") && !url.absoluteString.contains("auth") {
-            if pendingEmail != nil {
+            if !showNativeLogin || pendingEmail != nil {
                 UserDefaults.standard.set(true, forKey: "hasLoggedIn")
                 pendingEmail = nil; pendingPassword = nil
                 loggingIn = false; showNativeLogin = false
