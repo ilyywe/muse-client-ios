@@ -374,16 +374,9 @@ struct NativeLoginView: View {
                 .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.5))
                 .padding(.top, 6)
             VStack(spacing: 12) {
-                TextField("手机号或邮箱", text: $email)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.go)
-                    .onSubmit { login() }
-                    .padding(.horizontal, 16)
+                NativeTextField(text: $email, placeholder: "手机号或邮箱", onSubmit: login)
                     .frame(height: 52)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white))
-                    .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
                 Button(action: login) {
                     Text(model.loggingIn ? "发送中…" : "获取验证码")
                         .font(.system(size: 17, weight: .semibold))
@@ -460,6 +453,42 @@ extension WebViewModel {
                     self.loggingIn = false
                 }
             }
+        }
+    }
+}
+
+
+struct NativeTextField: UIViewRepresentable {
+    @Binding var text: String
+    var placeholder: String
+    var onSubmit: () -> Void
+    func makeUIView(context: Context) -> UITextField {
+        let tf = UITextField()
+        tf.placeholder = placeholder
+        tf.keyboardType = .emailAddress
+        tf.autocapitalizationType = .none
+        tf.autocorrectionType = .no
+        tf.returnKeyType = .go
+        tf.font = .systemFont(ofSize: 17)
+        tf.textColor = UIColor(red: 0.16, green: 0.12, blue: 0.10, alpha: 1)
+        tf.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 1))
+        tf.leftViewMode = .always
+        tf.delegate = context.coordinator
+        tf.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
+        return tf
+    }
+    func updateUIView(_ tf: UITextField, context: Context) {
+        if tf.text != text { tf.text = text }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: NativeTextField
+        init(_ parent: NativeTextField) { self.parent = parent }
+        @objc func changed(_ tf: UITextField) { parent.text = tf.text ?? "" }
+        func textFieldShouldReturn(_ tf: UITextField) -> Bool {
+            tf.resignFirstResponder()
+            parent.onSubmit()
+            return true
         }
     }
 }
