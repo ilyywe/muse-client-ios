@@ -16,6 +16,7 @@ struct ContentView: View {
                     toolbarButton("chevron.right", enabled: model.canGoForwardState) { model.goForward() }
                     toolbarButton("house") { model.loadHome() }
                     toolbarButton("arrow.clockwise") { model.reload() }
+                        .onLongPressGesture { model.clearCacheAndReload() }
                     toolbarButton("square.and.arrow.up") { model.share() }
                 }
                 .padding(.horizontal, 12)
@@ -321,5 +322,15 @@ extension WebViewModel {
         var top = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController
         while let presented = top?.presentedViewController { top = presented }
         top?.present(vc, animated: true)
+    }
+}
+
+extension WebViewModel {
+    func clearCacheAndReload() {
+        let types: Set<String> = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache, WKWebsiteDataTypeOfflineWebApplicationCache]
+        WKWebsiteDataStore.default().removeData(ofTypes: types,
+                                                modifiedSince: Date(timeIntervalSince1970: 0)) {
+            DispatchQueue.main.async { self.loadHome() }
+        }
     }
 }
