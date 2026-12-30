@@ -10,29 +10,6 @@ struct ContentView: View {
         ZStack {
             Color(red: 0.98, green: 0.96, blue: 0.93).ignoresSafeArea()
             VStack(spacing: 0) {
-                HStack(spacing: 10) {
-                    Text("M")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .fill(LinearGradient(colors: [Color(red: 0.98, green: 0.45, blue: 0.20),
-                                                              Color(red: 0.55, green: 0.16, blue: 0.08)],
-                                                     startPoint: .topLeading, endPoint: .bottomTrailing)))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Muse")
-                            .font(.system(size: 17, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10))
-                        Text(model.isLoading ? "连接中…" : "已连接")
-                            .font(.system(size: 11))
-                            .foregroundStyle(Color(red: 0.16, green: 0.12, blue: 0.10).opacity(0.45))
-                    }
-                    Spacer()
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(.ultraThinMaterial)
                 WebView(model: model)
             }
             if scenePhase != .active {
